@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Training plan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b6b47'/><path d='M8 17l5 5L24 10' fill='none' stroke='white' stroke-width='4'/></svg>">
+<style>
+:root{color-scheme:light dark;--bg:#edf2ef;--card:#fff;--ink:#14241c;--mute:#52645b;--line:#ccd8d1;--accent:#0b6b47;--on:#fff;--soft:#dcebe3;--warn:#fff1cf;--warnink:#553c00}
+@media(prefers-color-scheme:dark){:root{--bg:#101814;--card:#1a2520;--ink:#e9f1ec;--mute:#a3b5ab;--line:#33443b;--accent:#6fd0a4;--on:#0b1d15;--soft:#223a2f;--warn:#3a2f12;--warnink:#ffe2a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:760px;margin:auto;padding:0 16px}
+header{padding-top:22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:20px;margin:30px 0 10px}
+h3{font-size:17px;line-height:1.3}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mute{color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;min-height:44px;color:var(--mute)}
+.tabs [aria-pressed=true]{border-color:var(--accent);color:var(--ink);font-weight:650}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:20px 0}
+.days button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;min-height:54px;font-size:14px;line-height:1.3}
+.days b{display:block;font-size:17px}
+.days [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.days .now:not([aria-pressed=true]){border:2px solid var(--accent)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:16px 0 6px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.row{display:flex;gap:14px;padding:12px}
+.thumb{position:relative;flex:0 0 116px;height:82px;border:0;border-radius:9px;padding:0;overflow:hidden;background:var(--soft)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;inset:auto 6px 6px auto;background:#000c;color:#fff;border-radius:6px;font-size:12px;padding:2px 7px}
+.txt{min-width:0;flex:1}
+.dose{font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums}
+.sets{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.sets button{min-width:44px;height:44px;padding:0 12px;border:1px solid var(--line);background:none;border-radius:10px}
+.sets [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.vid{padding:0 12px 12px}
+.vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block;background:#000}
+a{color:var(--accent)}
+.vid a{display:inline-block;padding:10px 0 0}
+.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:12px 14px;margin:14px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.panel ul,.panel ol{margin:8px 0 0;padding-left:22px}.panel li{margin:5px 0}
+.panel button{border:1px solid var(--accent);background:none;color:var(--accent);border-radius:9px;min-height:44px;padding:0 14px;margin-top:12px}
+label{display:block;font-weight:650}
+input[type=date]{margin-top:6px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:44px}
+footer{padding:26px 0 50px}
+@media(max-width:380px){.thumb{flex-basis:92px;height:70px}.days{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><nav class="tabs" aria-label="Views">
+<button data-tab="day">Today</button><button data-tab="week">Full week</button><button data-tab="guide">Guide</button>
+</nav></header>
+<main id="app"></main>
+<noscript>This plan needs JavaScript turned on.</noscript>
+<script>
+// Exercise library: name, YouTube id, form cue
+const EX={
+bike:["Easy bike","vDus3tYFEeg","Comfortable pace. Raise the seat if your knees feel cramped."],
+intervals:["Bike intervals","vDus3tYFEeg","20 sec hard, 100 sec easy. Use resistance, not frantic pedalling. Skip if it raises knee pain or tingling."],
+curlup:["McGill curl-up","I_drRVYlHbc","Hands under your low back. Lift head and shoulders only slightly."],
+sideknee:["Side plank from knees","7d-HTp-0vL4","Shoulders, hips and knees in one line."],
+sidefull:["Full side plank","iRBDgQESTWk","Go back to knees if your hips drop."],
+birddog:["Bird dog","ZdAHe9_HeEw","Reach long without arching your back."],
+deadbug:["Dead bug","GbSC02oU3To","Move slowly and shorten the reach if your back arches."],
+pallof:["Pallof press","otxypVv_0Es","Press straight out and resist the twist."],
+suitcase:["Suitcase carry","y-hn_Ha1-RE","Light weight in one hand. Walk tall without leaning."],
+hold:["Leg-extension hold","M94AS_Sk8EQ","Choose a pain-free knee angle and push steadily."],
+legpress:["Leg press, shallow range","1bcDXwFEgEU","3 sec down, 3 sec up. Stop before your low back rounds."],
+hamcurl:["Seated hamstring curl","t9sTSr-JYSs","Slow both ways, hips against the pad."],
+stepup:["Low step-up","wfhXnLILqdk","Only if pain is 3/10 or less. Keep the knee over the foot."],
+calfstand:["Standing calf raise","eMTy3qylqnE","3 sec up, 3 sec down."],
+hipthrust:["Glute bridge or hip thrust","OUgsJ8-Vi0E","Finish with your glutes, not by arching your back."],
+bandwalk:["Banded side-steps","6eoK_yxY8Ak","Small, controlled steps. Toes forward."],
+slpress:["Single-leg press, light","sxF9BcDt-yY","Start with the weaker side and give it 1 extra set."],
+calfseat:["Seated calf raise","BxfKOyI8sUg","Pause at the top, then lower slowly."],
+shortfoot:["Short-foot arch hold","m1lkcg8p-48","Lift the arch without curling your toes."],
+bench:["Dumbbell bench press","O7ECGhZj_Hc","Feet flat, shoulder blades gently back."],
+csrow:["Chest-supported row","nl2MnK1i504","Keep your chest on the pad so your back stays relaxed."],
+latpull:["Lat pulldown","AOpi-p0cJkc","Pull to your upper chest without swinging."],
+incline:["Seated incline press","whaV86_J6HY","Keep your back on the pad and stop short of shoulder pain."],
+cablerow:["Seated cable row","xQNrFHEMhI4","Sit tall and keep your torso still."],
+facepull:["Face pull","eTCBSFlCJ_s","Light weight. Pull toward your forehead, elbows high."],
+breathing:["Belly breathing, legs up","QdkE6Tdgpvk","Calves on a chair. Breathe out slowly."],
+tilt:["Pelvic tilt","44D6Xc2Fkek","Small, gentle movement."],
+catcow:["Cat-cow","1Y0YjXS9sKI","Stay in a small, comfortable range."],
+hipflexor:["Half-kneeling hip flexor stretch","gqoPYLUgP48","Squeeze the glute. Stand instead if kneeling hurts."],
+knees:["Knees to chest","LugNxxfIdvo","Gentle pull. Skip if it increases tingling."],
+walk:["Comfortable walk",null,"Short, slow steps with a slight knee bend. Stop before you limp."],
+stretch:["Stretch appointment",null,"Mention any tingling first. No hard hamstring stretching."]};
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const TITLES=["Rest and recover","Lower 1: knees","Upper 1","Easy cardio and core","Lower 2: hips and feet","Upper 2 and intervals","Stretch day"];
+// item: [exercise, dose, number of sets to tick]
+const BACK=[["breathing","2 min",1],["tilt","10 slow reps",1],["catcow","8 reps",1],["hipflexor","2 × 30 sec each side",2],["knees","2 × 30 sec",2]];
+function core(w){
+ if(w<3)return[["curlup","5 × 10 sec",5],["sideknee","5 × 10 sec each side",5],["birddog","5 × 10 sec each side",5]];
+ const c=[["sidefull",w<5?"5 × 10 sec each side":"3 × 20 sec each side",w<5?5:3],["deadbug","3 × 8 each side",3]];
+ return w<5?[["curlup","5 × 10 sec",5],...c]:[...c,["pallof","3 × 10 each side",3],["suitcase","3 × 20-30 m each side",3]];
+}
+function plan(d,w){
+ const r=w<5?"10":w<9?"8":"6-8";
+ const warm=["Warm-up",[["bike","10 min",1]]],c=["Core",core(w)],cool=["Cool-down and back routine",BACK];
+ const main={
+ 1:[["hold","4 × 30-45 sec",4],["legpress","3 × "+r,3],["hamcurl","3 × "+r,3],["stepup","2 × 8 each side",2],["calfstand","3 × "+r,3]],
+ 2:[["bench","3 × 8-10",3],["csrow","3 × 8-10",3],["latpull","3 × 8-10",3],["incline","2 × 12",2],["cablerow","2 × 12",2],["facepull","3 × 12",3]],
+ 4:[["hipthrust","3 × 10",3],["bandwalk","3 × 12 each way",3],["slpress","3 × 8, plus 1 on the weaker side",4],["calfseat","3 × 12",3],["shortfoot","3 × 10",3]]};
+ main[5]=main[2];
+ if(d==0)return[["Move",[["walk","20-30 min, optional",1]]],["Back routine",BACK]];
+ if(d==6)return[["Appointment",[["stretch","As booked",1]]],["Back routine",BACK]];
+ if(d==3)return[["Cardio",[["bike","30 min, easy",1]]],c,cool];
+ const out=[warm,c,["Strength",main[d]]];
+ if(d==2)out.push(["Finish",[["bike","10 min, easy",1]]]);
+ if(d==5)out.push(["Finish",[["intervals","8 rounds, 16 min",8]]]);
+ out.push(cool);return out;
+}
+const $=s=>document.querySelector(s),app=$("#app");
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem("tp:"+k))??f}catch{return f}};
+const save=(k,v)=>{try{localStorage.setItem("tp:"+k,JSON.stringify(v))}catch{}};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const monday=d=>add(d,-((d.getDay()+6)%7));
+let start=load("start","2026-12-28"),tab="day",today=iso(new Date()),sel=today,openVid=null;
+const weekOf=d=>Math.min(12,Math.max(1,Math.round((monday(d)-monday(parse(start)))/6048e5)+1));
+function dayView(){
+ const d=parse(sel),w=weekOf(d),secs=plan(d.getDay(),w),done=load("done:"+sel,{});
+ let total=0,ticked=0,html="";
+ secs.forEach(([name,items],si)=>{html+=`<h2>${name}</h2>`;items.forEach(([id,dose,n],ii)=>{
+  const[t,v,cue]=EX[id],key=si+"-"+ii+"-"+id,a=done[key]||[];total+=n;ticked+=a.length;
+  html+=`<article class="ex"><div class="row">${v?`<button class="thumb" data-vid="${key}" aria-expanded="${openVid==key}" aria-label="${openVid==key?"Hide":"Play"} video: ${t}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg"><span>${openVid==key?"Hide":"▶ Video"}</span></button>`:""}<div class="txt"><h3>${t}</h3><p class="dose">${dose}</p><p class="mute">${cue}</p></div></div>`+
+  (v&&openVid==key?`<div class="vid"><iframe title="${t} demonstration" src="https://www.youtube-nocookie.com/embed/${v}?rel=0&playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open on YouTube</a></div>`:"")+
+  `<div class="sets">${Array.from({length:n},(_,i)=>{const on=a.includes(i);return`<button data-set="${key}" data-i="${i}" aria-pressed="${on}" aria-label="${t}, ${n>1?"set "+(i+1):"done"}">${n>1?(on?"✓":i+1):(on?"✓ Done":"Mark done")}</button>`}).join("")}</div></article>`})});
+ const m=monday(d);
+ const pills=Array.from({length:7},(_,i)=>{const x=add(m,i),s=iso(x);return`<button data-day="${s}" aria-pressed="${s==sel}" class="${s==today?"now":""}" aria-label="${DAYS[x.getDay()]} ${x.getDate()}${s==today?", today":""}">${DAYS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b></button>`}).join("");
+ app.innerHTML=`<p class="mute">${sel==today?"Today, ":""}${d.toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric"})} · Week ${w} of 12</p><h1>${TITLES[d.getDay()]}</h1><div class="days">${pills}</div>
+ <div class="bar" role="progressbar" aria-label="Sets done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ticked}"><i style="width:${ticked/total*100}%"></i></div><p class="mute">${ticked==total?"All done for the day.":ticked+" of "+total+" sets done"}</p>
+ ${d.getDay()==3?'<p class="note">Soccer is paused until you are cleared. See the Guide for the way back.</p>':d.getDay()==6?'<p class="note">Badminton matches are paused until you are cleared. See the Guide.</p>':""}${html}<footer class="mute">Ticks are saved only in this browser.</footer>`;
+}
+function weekView(){
+ const m=monday(parse(sel)),w=weekOf(m);
+ app.innerHTML=`<p class="mute">Week ${w} of 12</p><h1>Full week</h1><p class="mute" style="margin:8px 0 18px">Gym at 2:30 pm, up to 90 minutes.</p>`+Array.from({length:7},(_,i)=>{const x=add(m,i),k=x.getDay();return`<section class="panel"><p class="mute">${DAYS[k]}${iso(x)==today?" · Today":""}</p><h3>${TITLES[k]}</h3><ul>${plan(k,w).filter(s=>!/back routine/i.test(s[0])).flatMap(s=>s[1]).map(([id,dose])=>`<li>${EX[id][0]}: ${dose}</li>`).join("")}<li>10-min back routine</li></ul><button data-day="${iso(x)}">Open ${DAYS[k]}</button></section>`}).join("")+"<footer></footer>";
+}
+function guideView(){
+ app.innerHTML=`<h1 style="margin-bottom:18px">Guide</h1>
+ <section class="panel"><label for="start">Plan start date</label><input id="start" type="date" value="${start}"><p class="mute" style="margin-top:8px">This sets your week number, which updates reps and core work.</p></section>
+ <section class="panel"><h3>Pain rules</h3><ul><li><b>Up to 3/10</b> and settled by the next day: carry on.</li><li><b>4-5/10</b> or worse the next morning: cut the weight or range.</li><li><b>Above 5/10</b>, swelling, limping, or tingling moving further down a leg: stop that exercise.</li><li><b>New leg or foot weakness:</b> get seen the same day.</li><li><b>Groin numbness, or bladder or bowel changes:</b> go to emergency care.</li></ul></section>
+ <section class="panel"><h3>How to progress</h3><ul><li><b>Weeks 1-2:</b> finish each set with 3-4 reps left.</li><li><b>After that:</b> add reps first, then a little weight, keeping about 2 reps left.</li><li><b>Leg lifts:</b> 3 sec up, 3 sec down. Reps drop from 10 to 6-8 over 12 weeks as weight rises.</li><li><b>Skip for now:</b> deadlifts, heavy back squats and loaded sit-ups.</li></ul></section>
+ <section class="panel"><h3>Bike to running</h3><p class="mute">Move on only when cleared, walking normally, and free of swelling or increasing leg symptoms.</p><ol><li><b>Bike:</b> 8 × 20 sec hard, 100 sec easy.</li><li><b>Walk-jog, week 5 at the earliest:</b> 8 × 1 min jog, 2 min walk.</li><li><b>Sprints, week 9 at the earliest:</b> 6 × 20 sec at 70-80% effort.</li></ol></section>
+ <section class="panel"><h3>Back to badminton and soccer</h3><ol><li>Two weeks of normal walking, then 20-30 min of badminton drills. No lunges or jumps.</li><li>Straight-line jogging, then cutting drills.</li><li>Once your physio clears you: badminton games, then 20-30 min of Wednesday soccer.</li><li>When soccer returns, keep Thursday's leg session light.</li></ol></section>
+ <footer class="mute">A general training aid. Follow your physio or doctor where their advice differs.</footer>`;
+}
+function render(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab==tab));({day:dayView,week:weekView,guide:guideView})[tab]()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const x=b.dataset;let focus;
+ if(x.tab){tab=x.tab;openVid=null;if(tab=="day")sel=today=iso(new Date());scrollTo(0,0)}
+ else if(x.day){sel=x.day;openVid=null;if(tab!="day")scrollTo(0,0);tab="day";focus=`[data-day="${x.day}"]`}
+ else if(x.vid){openVid=openVid==x.vid?null:x.vid;focus=`[data-vid="${x.vid}"]`}
+ else if(x.set){
+  const done=load("done:"+sel,{}),a=new Set(done[x.set]||[]),i=+x.i;a.has(i)?a.delete(i):a.add(i);done[x.set]=[...a];save("done:"+sel,done);
+  // Update in place so a playing video is not interrupted
+  const on=a.has(i),all=document.querySelectorAll("[data-set]"),one=document.querySelectorAll(`[data-set="${x.set}"]`).length==1;
+  b.setAttribute("aria-pressed",on);b.textContent=one?(on?"✓ Done":"Mark done"):(on?"✓":i+1);
+  const n=document.querySelectorAll('[data-set][aria-pressed=true]').length,p=$(".bar");
+  p.setAttribute("aria-valuenow",n);p.firstChild.style.width=n/all.length*100+"%";p.nextElementSibling.textContent=n==all.length?"All done for the day.":n+" of "+all.length+" sets done";return}
+ else return;
+ render();if(focus)$(focus)?.focus({preventScroll:true});
+});
+document.addEventListener("change",e=>{if(e.target.id=="start"&&e.target.value){start=e.target.value;save("start",start)}});
+document.addEventListener("visibilitychange",()=>{const n=iso(new Date());if(!document.hidden&&n!=today){if(sel==today)sel=n;today=n;render()}});
+render();
+</script>
+</body>
+</html>
