@@ -67,7 +67,6 @@ footer{padding:26px 0 50px}
 // Exercise library: name, YouTube id, form cue
 const EX={
 bike:["Easy bike","vDus3tYFEeg","Comfortable pace. Raise the seat if your knees feel cramped."],
-intervals:["Bike intervals","vDus3tYFEeg","20 sec hard, 100 sec easy. Use resistance, not frantic pedalling. Skip if it raises knee pain or tingling."],
 curlup:["McGill curl-up","I_drRVYlHbc","Hands under your low back. Lift head and shoulders only slightly."],
 sideknee:["Side plank from knees","7d-HTp-0vL4","Shoulders, hips and knees in one line."],
 sidefull:["Full side plank","iRBDgQESTWk","Go back to knees if your hips drop."],
@@ -97,9 +96,13 @@ catcow:["Cat-cow","1Y0YjXS9sKI","Stay in a small, comfortable range."],
 hipflexor:["Half-kneeling hip flexor stretch","gqoPYLUgP48","Squeeze the glute. Stand instead if kneeling hurts."],
 knees:["Knees to chest","LugNxxfIdvo","Gentle pull. Skip if it increases tingling."],
 walk:["Comfortable walk",null,"Short, slow steps with a slight knee bend. Stop before you limp."],
-stretch:["Stretch appointment",null,"Mention any tingling first. No hard hamstring stretching."]};
+walkcheck:["Ready-to-play check",null,"Walk and jog easily for a minute. If you limp, a knee gives way, or a leg feels weak or more tingly, sit this one out."],
+soccerwarm:["Soccer warm-up","X5YyunLZzBc","Start with the easy running and balance work. Skip any jumps or cuts that hurt."],
+soccer:["Soccer",null,"Ask for a low-contact role. Avoid hard tackles and all-out sprints. Come off if you start limping."],
+badwarm:["Badminton warm-up","OrvAMerIaug","Build up gradually and keep lunges shallow."],
+badminton:["Badminton",null,"Doubles is easier on your legs. Take small steps and let the wide shots and big jumps go."]};
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const TITLES=["Rest and recover","Lower 1: knees","Upper 1","Easy cardio and core","Lower 2: hips and feet","Upper 2 and intervals","Stretch day"];
+const TITLES=["Rest and recover","Lower 1: knees","Upper 1","Core and soccer","Lower 2: light","Upper 2","Badminton"];
 // item: [exercise, dose, number of sets to tick]
 const BACK=[["breathing","2 min",1],["tilt","10 slow reps",1],["catcow","8 reps",1],["hipflexor","2 × 30 sec each side",2],["knees","2 × 30 sec",2]];
 function core(w){
@@ -113,14 +116,14 @@ function plan(d,w){
  const main={
  1:[["hold","4 × 30-45 sec",4],["legpress","3 × "+r,3],["hamcurl","3 × "+r,3],["stepup","2 × 8 each side",2],["calfstand","3 × "+r,3]],
  2:[["bench","3 × 8-10",3],["csrow","3 × 8-10",3],["latpull","3 × 8-10",3],["incline","2 × 12",2],["cablerow","2 × 12",2],["facepull","3 × 12",3]],
- 4:[["hipthrust","3 × 10",3],["bandwalk","3 × 12 each way",3],["slpress","3 × 8, plus 1 on the weaker side",4],["calfseat","3 × 12",3],["shortfoot","3 × 10",3]]};
+ 4:[["hipthrust","2 × 10",2],["bandwalk","2 × 12 each way",2],["slpress","2 × 8, plus 1 on the weaker side",3],["calfseat","2 × 12",2],["shortfoot","3 × 10",3]]};
  main[5]=main[2];
  if(d==0)return[["Move",[["walk","20-30 min, optional",1]]],["Back routine",BACK]];
- if(d==6)return[["Appointment",[["stretch","As booked",1]]],["Back routine",BACK]];
- if(d==3)return[["Cardio",[["bike","30 min, easy",1]]],c,cool];
+ const play=w<3?"20-30 min, easy":w<5?"30-45 min, moderate":"Full session if the last 2 weeks felt good";
+ if(d==6)return[["Before you play",[["walkcheck","2 min",1],["badwarm","10 min",1]]],["Play",[["badminton",play,1]]]];
+ if(d==3)return[c,["Before you play",[["walkcheck","2 min",1],["soccerwarm","10-15 min",1]]],["Play",[["soccer",play,1]]],["Back routine, after or before bed",BACK]];
  const out=[warm,c,["Strength",main[d]]];
- if(d==2)out.push(["Finish",[["bike","10 min, easy",1]]]);
- if(d==5)out.push(["Finish",[["intervals","8 rounds, 16 min",8]]]);
+ if(d==2||d==5)out.push(["Finish",[["bike","10 min, easy",1]]]);
  out.push(cool);return out;
 }
 const $=s=>document.querySelector(s),app=$("#app");
@@ -145,19 +148,19 @@ function dayView(){
  const pills=Array.from({length:7},(_,i)=>{const x=add(m,i),s=iso(x);return`<button data-day="${s}" aria-pressed="${s==sel}" class="${s==today?"now":""}" aria-label="${DAYS[x.getDay()]} ${x.getDate()}${s==today?", today":""}">${DAYS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b></button>`}).join("");
  app.innerHTML=`<p class="mute">${sel==today?"Today, ":""}${d.toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric"})} · ${weekLabel(d)}</p><h1>${TITLES[d.getDay()]}</h1><div class="days">${pills}</div>
  <div class="bar" role="progressbar" aria-label="Sets done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ticked}"><i style="width:${ticked/total*100}%"></i></div><p class="mute">${ticked==total?"All done for the day.":ticked+" of "+total+" sets done"}</p>
- ${d.getDay()==3?'<p class="note">Soccer is paused until you are cleared. See the Guide for the way back.</p>':d.getDay()==6?'<p class="note">Badminton matches are paused until you are cleared. See the Guide.</p>':""}${html}<footer class="mute">Ticks are saved only in this browser.</footer>`;
+ ${d.getDay()==3?'<p class="note">Do the core work at 2:30 and skip leg training, so your legs are fresh for the evening.</p>':d.getDay()==4?'<p class="note">Kept light after soccer. If your knees are sore or swollen, do only the core and back routine.</p>':""}${html}<footer class="mute">Ticks are saved only in this browser.</footer>`;
 }
 function weekView(){
  const m=monday(parse(sel)),w=weekOf(m);
- app.innerHTML=`<p class="mute">${weekLabel(m)}</p><h1>Full week</h1><p class="mute" style="margin:8px 0 18px">Gym at 2:30 pm, up to 90 minutes.</p>`+Array.from({length:7},(_,i)=>{const x=add(m,i),k=x.getDay();return`<section class="panel"><p class="mute">${DAYS[k]}${iso(x)==today?" · Today":""}</p><h3>${TITLES[k]}</h3><ul>${plan(k,w).filter(s=>!/back routine/i.test(s[0])).flatMap(s=>s[1]).map(([id,dose])=>`<li>${EX[id][0]}: ${dose}</li>`).join("")}<li>10-min back routine</li></ul><button data-day="${iso(x)}">Open ${DAYS[k]}</button></section>`}).join("")+"<footer></footer>";
+ app.innerHTML=`<p class="mute">${weekLabel(m)}</p><h1>Full week</h1><p class="mute" style="margin:8px 0 18px">Gym at 2:30 pm, up to 90 minutes.</p>`+Array.from({length:7},(_,i)=>{const x=add(m,i),k=x.getDay();return`<section class="panel"><p class="mute">${DAYS[k]}${iso(x)==today?" · Today":""}</p><h3>${TITLES[k]}</h3><ul>${plan(k,w).filter(s=>!/back routine/i.test(s[0])).flatMap(s=>s[1]).map(([id,dose])=>`<li>${EX[id][0]}: ${dose}</li>`).join("")}${k==6?"":"<li>10-min back routine</li>"}</ul><button data-day="${iso(x)}">Open ${DAYS[k]}</button></section>`}).join("")+"<footer></footer>";
 }
 function guideView(){
  app.innerHTML=`<h1 style="margin-bottom:18px">Guide</h1>
  <section class="panel"><label for="start">Plan start date</label><input id="start" type="date" value="${start}"><p class="mute" style="margin-top:8px">This sets your week number, which updates reps and core work.</p></section>
  <section class="panel"><h3>Pain rules</h3><ul><li><b>Up to 3/10</b> and settled by the next day: carry on.</li><li><b>4-5/10</b> or worse the next morning: cut the weight or range.</li><li><b>Above 5/10</b>, swelling, limping, or tingling moving further down a leg: stop that exercise.</li><li><b>New leg or foot weakness:</b> get seen the same day.</li><li><b>Groin numbness, or bladder or bowel changes:</b> go to emergency care.</li></ul></section>
  <section class="panel"><h3>How to progress</h3><ul><li><b>Weeks 1-2:</b> finish each set with 3-4 reps left.</li><li><b>After that:</b> add reps first, then a little weight, keeping about 2 reps left.</li><li><b>Leg lifts:</b> 3 sec up, 3 sec down. Reps drop from 10 to 6-8 over 12 weeks as weight rises.</li><li><b>Skip for now:</b> deadlifts, heavy back squats and loaded sit-ups.</li></ul></section>
- <section class="panel"><h3>Bike to running</h3><p class="mute">Move on only when cleared, walking normally, and free of swelling or increasing leg symptoms.</p><ol><li><b>Bike:</b> 8 × 20 sec hard, 100 sec easy.</li><li><b>Walk-jog, week 5 at the earliest:</b> 8 × 1 min jog, 2 min walk.</li><li><b>Sprints, week 9 at the earliest:</b> 6 × 20 sec at 70-80% effort.</li></ol></section>
- <section class="panel"><h3>Back to badminton and soccer</h3><ol><li>Two weeks of normal walking, then 20-30 min of badminton drills. No lunges or jumps.</li><li>Straight-line jogging, then cutting drills.</li><li>Once your physio clears you: badminton games, then 20-30 min of Wednesday soccer.</li><li>When soccer returns, keep Thursday's leg session light.</li></ol></section>
+ <section class="panel"><h3>Playing soccer and badminton</h3><p class="mute">Your physio's advice on playing comes first.</p><ul><li><b>Weeks 1-2:</b> 20-30 min, easy.</li><li><b>Weeks 3-4:</b> 30-45 min, moderate.</li><li><b>Week 5 on:</b> full sessions, if the last two weeks felt good.</li><li><b>Next-morning check:</b> if you are limping, swollen or more tingly, skip the next game and see your physio.</li><li><b>One soccer game a week</b> for now. Leave Monday soccer out.</li></ul></section>
+ <section class="panel"><h3>Sprint intervals</h3><p class="mute">The two games are your hard cardio. Add intervals only in a week when you miss one.</p><ol><li><b>Bike first:</b> 8 × 20 sec hard, 100 sec easy.</li><li><b>Walk-jog, week 5 at the earliest:</b> 8 × 1 min jog, 2 min walk.</li><li><b>Treadmill sprints, week 9 at the earliest:</b> 6 × 20 sec at 70-80% effort.</li></ol></section>
  <footer class="mute">A general training aid. Follow your physio or doctor where their advice differs.</footer>`;
 }
 function render(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab==tab));({day:dayView,week:weekView,guide:guideView})[tab]()}
