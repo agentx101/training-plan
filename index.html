@@ -130,8 +130,9 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const monday=d=>add(d,-((d.getDay()+6)%7));
-let start=load("start","2026-12-28"),tab="day",today=iso(new Date()),sel=today,openVid=null;
+let start=load("start","2027-01-04"),tab="day",today=iso(new Date()),sel=today,openVid=null;
 const weekOf=d=>Math.min(12,Math.max(1,Math.round((monday(d)-monday(parse(start)))/6048e5)+1));
+const weekLabel=d=>monday(d)<monday(parse(start))?"Plan starts "+parse(start).toLocaleDateString("en",{month:"long",day:"numeric"}):`Week ${weekOf(d)} of 12`;
 function dayView(){
  const d=parse(sel),w=weekOf(d),secs=plan(d.getDay(),w),done=load("done:"+sel,{});
  let total=0,ticked=0,html="";
@@ -142,13 +143,13 @@ function dayView(){
   `<div class="sets">${Array.from({length:n},(_,i)=>{const on=a.includes(i);return`<button data-set="${key}" data-i="${i}" aria-pressed="${on}" aria-label="${t}, ${n>1?"set "+(i+1):"done"}">${n>1?(on?"✓":i+1):(on?"✓ Done":"Mark done")}</button>`}).join("")}</div></article>`})});
  const m=monday(d);
  const pills=Array.from({length:7},(_,i)=>{const x=add(m,i),s=iso(x);return`<button data-day="${s}" aria-pressed="${s==sel}" class="${s==today?"now":""}" aria-label="${DAYS[x.getDay()]} ${x.getDate()}${s==today?", today":""}">${DAYS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b></button>`}).join("");
- app.innerHTML=`<p class="mute">${sel==today?"Today, ":""}${d.toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric"})} · Week ${w} of 12</p><h1>${TITLES[d.getDay()]}</h1><div class="days">${pills}</div>
+ app.innerHTML=`<p class="mute">${sel==today?"Today, ":""}${d.toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric"})} · ${weekLabel(d)}</p><h1>${TITLES[d.getDay()]}</h1><div class="days">${pills}</div>
  <div class="bar" role="progressbar" aria-label="Sets done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ticked}"><i style="width:${ticked/total*100}%"></i></div><p class="mute">${ticked==total?"All done for the day.":ticked+" of "+total+" sets done"}</p>
  ${d.getDay()==3?'<p class="note">Soccer is paused until you are cleared. See the Guide for the way back.</p>':d.getDay()==6?'<p class="note">Badminton matches are paused until you are cleared. See the Guide.</p>':""}${html}<footer class="mute">Ticks are saved only in this browser.</footer>`;
 }
 function weekView(){
  const m=monday(parse(sel)),w=weekOf(m);
- app.innerHTML=`<p class="mute">Week ${w} of 12</p><h1>Full week</h1><p class="mute" style="margin:8px 0 18px">Gym at 2:30 pm, up to 90 minutes.</p>`+Array.from({length:7},(_,i)=>{const x=add(m,i),k=x.getDay();return`<section class="panel"><p class="mute">${DAYS[k]}${iso(x)==today?" · Today":""}</p><h3>${TITLES[k]}</h3><ul>${plan(k,w).filter(s=>!/back routine/i.test(s[0])).flatMap(s=>s[1]).map(([id,dose])=>`<li>${EX[id][0]}: ${dose}</li>`).join("")}<li>10-min back routine</li></ul><button data-day="${iso(x)}">Open ${DAYS[k]}</button></section>`}).join("")+"<footer></footer>";
+ app.innerHTML=`<p class="mute">${weekLabel(m)}</p><h1>Full week</h1><p class="mute" style="margin:8px 0 18px">Gym at 2:30 pm, up to 90 minutes.</p>`+Array.from({length:7},(_,i)=>{const x=add(m,i),k=x.getDay();return`<section class="panel"><p class="mute">${DAYS[k]}${iso(x)==today?" · Today":""}</p><h3>${TITLES[k]}</h3><ul>${plan(k,w).filter(s=>!/back routine/i.test(s[0])).flatMap(s=>s[1]).map(([id,dose])=>`<li>${EX[id][0]}: ${dose}</li>`).join("")}<li>10-min back routine</li></ul><button data-day="${iso(x)}">Open ${DAYS[k]}</button></section>`}).join("")+"<footer></footer>";
 }
 function guideView(){
  app.innerHTML=`<h1 style="margin-bottom:18px">Guide</h1>
